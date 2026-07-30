@@ -18,6 +18,7 @@
 #import "LKTextFieldView.h"
 #import "LKTipsView.h"
 #import "LKStaticAsyncUpdateManager.h"
+#import "LKWindowToolbarHelper.h"
 
 static NSString * const kMenuBindKey_RowView = @"view";
 static CGFloat const kRowHeight = 28;
@@ -288,6 +289,15 @@ extern NSString *const LKAppShowConsoleNotificationName;
         [menu addItem:({
             NSMenuItem *item = [NSMenuItem new];
             item.target = self;
+            item.action = @selector(_handleAddToCodexSession:);
+            item.title = NSLocalizedString(@"Add to Codex Session", nil);
+            item;
+        })];
+        [menu addItem:[NSMenuItem separatorItem]];
+        
+        [menu addItem:({
+            NSMenuItem *item = [NSMenuItem new];
+            item.target = self;
             item.action = @selector(_handleFocusCurrentItem:);
             item.title = NSLocalizedString(@"Focus", nil);
             item;
@@ -456,6 +466,16 @@ extern NSString *const LKAppShowConsoleNotificationName;
 }
 
 #pragma mark - Events Handler
+- (void)_handleAddToCodexSession:(NSMenuItem *)menuItem {
+    LKHierarchyRowView *view = [menuItem.menu lookin_getBindObjectForKey:kMenuBindKey_RowView];
+    LookinDisplayItem *item = view.displayItem;
+    if (!item) {
+        return;
+    }
+    self.dataSource.selectedItem = item;
+    [[NSNotificationCenter defaultCenter] postNotificationName:LKAddCodexItemToSessionNotificationName object:item];
+}
+
 - (void)_handlePrintItem:(NSMenuItem *)menuItem {
     LKHierarchyRowView *view = [menuItem.menu lookin_getBindObjectForKey:kMenuBindKey_RowView];
     LookinDisplayItem *item = view.displayItem;

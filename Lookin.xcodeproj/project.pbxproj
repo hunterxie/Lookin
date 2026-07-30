@@ -124,6 +124,7 @@
 		AAA8C14F21CC17680017A345 /* LKMenuPopoverAppsListController.m in Sources */ = {isa = PBXBuildFile; fileRef = AAA8C0F821CC17680017A345 /* LKMenuPopoverAppsListController.m */; };
 		AAA8C15721CC17680017A345 /* LKPreviewPanGestureRecognizer.m in Sources */ = {isa = PBXBuildFile; fileRef = AAA8C10C21CC17680017A345 /* LKPreviewPanGestureRecognizer.m */; };
 		AAA8C15821CC17680017A345 /* LKPreviewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AAA8C10E21CC17680017A345 /* LKPreviewController.m */; };
+		AA4D3A012DCB500900C0DE01 /* LKPreviewController+CodexVisualEdit.m in Sources */ = {isa = PBXBuildFile; fileRef = AA4D3A002DCB500900C0DE00 /* LKPreviewController+CodexVisualEdit.m */; };
 		AAA8C15921CC17680017A345 /* LKPreviewStageView.m in Sources */ = {isa = PBXBuildFile; fileRef = AAA8C10F21CC17680017A345 /* LKPreviewStageView.m */; };
 		AAA8C15A21CC17680017A345 /* LKSplitView.m in Sources */ = {isa = PBXBuildFile; fileRef = AAA8C11021CC17680017A345 /* LKSplitView.m */; };
 		AAA8C15B21CC17680017A345 /* LKStaticViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AAA8C11121CC17680017A345 /* LKStaticViewController.m */; };
@@ -454,6 +455,8 @@
 		AAA8C10B21CC17680017A345 /* LKPreviewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LKPreviewController.h; sourceTree = "<group>"; };
 		AAA8C10C21CC17680017A345 /* LKPreviewPanGestureRecognizer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LKPreviewPanGestureRecognizer.m; sourceTree = "<group>"; };
 		AAA8C10E21CC17680017A345 /* LKPreviewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LKPreviewController.m; sourceTree = "<group>"; };
+		AA4D3A002DCB500900C0DE00 /* LKPreviewController+CodexVisualEdit.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "LKPreviewController+CodexVisualEdit.m"; sourceTree = "<group>"; };
+		AA4D3A032DCB500900C0DE03 /* LKPreviewController+CodexVisualEdit.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "LKPreviewController+CodexVisualEdit.h"; sourceTree = "<group>"; };
 		AAA8C10F21CC17680017A345 /* LKPreviewStageView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LKPreviewStageView.m; sourceTree = "<group>"; };
 		AAA8C11021CC17680017A345 /* LKSplitView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LKSplitView.m; sourceTree = "<group>"; };
 		AAA8C11121CC17680017A345 /* LKStaticViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LKStaticViewController.m; sourceTree = "<group>"; };
@@ -1095,6 +1098,8 @@
 				AAEF2C0D2308420300CFAC53 /* LKPreviewView.m */,
 				AAA8C10B21CC17680017A345 /* LKPreviewController.h */,
 				AAA8C10E21CC17680017A345 /* LKPreviewController.m */,
+				AA4D3A032DCB500900C0DE03 /* LKPreviewController+CodexVisualEdit.h */,
+				AA4D3A002DCB500900C0DE00 /* LKPreviewController+CodexVisualEdit.m */,
 				AAA8C10921CC17680017A345 /* LKPreviewPanGestureRecognizer.h */,
 				AAA8C10C21CC17680017A345 /* LKPreviewPanGestureRecognizer.m */,
 				AAA8C10A21CC17680017A345 /* LKPreviewStageView.h */,
@@ -1292,9 +1297,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-LookinClient/Pods-LookinClient-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-LookinClient/Pods-LookinClient-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1392,6 +1401,7 @@
 				AAC41E1722686A28005CDD6E /* LKStaticHierarchyDataSource.m in Sources */,
 				601AD5E52A64D6110013F490 /* LKHierarchyDataSource+KeyDown.m in Sources */,
 				AAA8C15821CC17680017A345 /* LKPreviewController.m in Sources */,
+				AA4D3A012DCB500900C0DE01 /* LKPreviewController+CodexVisualEdit.m in Sources */,
 				AA5C54DB2289DF97004E09F4 /* LKWindow.m in Sources */,
 				AA66C5A7231965EE00085C76 /* LKUserActionManager.m in Sources */,
 				A26EF69627F89F83005A9E4E /* ShortCocoa+Others.m in Sources */,

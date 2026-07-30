@@ -20,9 +20,11 @@
 #import "LKTutorialManager.h"
 #import "LKStaticViewController.h"
 #import "LKPreviewView.h"
+#import "LKDisplayItemNode.h"
 #import "LKUserActionManager.h"
 #import "LKHierarchyDataSource+KeyDown.h"
 #import "LKStaticAsyncUpdateManager.h"
+#import "LKPreviewController+CodexVisualEdit.h"
 
 extern NSString *const LKAppShowConsoleNotificationName;
 
@@ -49,6 +51,7 @@ extern NSString *const LKAppShowConsoleNotificationName;
 
 @property(nonatomic, strong) NSMenu *rightClickMenu;
 @property(nonatomic, strong) LookinDisplayItem *rightClickingDisplayItem;
+@property(nonatomic, assign) NSPoint rightClickingPointInPreview;
 
 @property(nonatomic, strong) NSClickGestureRecognizer *doubleClickRecognizer;
 @property(nonatomic, strong) NSClickGestureRecognizer *rightClickRecognizer;
@@ -60,6 +63,7 @@ extern NSString *const LKAppShowConsoleNotificationName;
 - (instancetype)initWithDataSource:(LKHierarchyDataSource *)dataSource {
     if (self = [self initWithContainerView:nil]) {
         self.dataSource = dataSource;
+        [self lk_codexVisualEditDidInitialize];
         
         LookinAppInfo *appInfo = dataSource.rawHierarchyInfo.appInfo;
         
@@ -172,6 +176,7 @@ extern NSString *const LKAppShowConsoleNotificationName;
         [RACObserve(dataSource, selectedItem) subscribeNext:^(LookinDisplayItem *item) {
             @strongify(self);
             [self.previewView didSelectItem:item];
+            [self lk_codexVisualEditSelectedItemDidChange:item];
         }];
         
         [[NSNotificationCenter defaultCenter] addObserverForName:NSWindowDidResignKeyNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification * _Nonnull note) {
@@ -182,6 +187,7 @@ extern NSString *const LKAppShowConsoleNotificationName;
                 self.isKeyingDownCommand = NO;
             }
         }];
+        
     }
     return self;
 }
@@ -229,6 +235,7 @@ extern NSString *const LKAppShowConsoleNotificationName;
 - (void)dealloc {
     [NSEvent removeMonitor:self.keyUpEventMonitor];
     [NSEvent removeMonitor:self.keyMaskFlagsChangedEventMonitor];
+    [self lk_codexVisualEditDidDealloc];
 }
 
 #pragma mark - <NSGestureRecognizerDelegate>
@@ -288,6 +295,7 @@ extern NSString *const LKAppShowConsoleNotificationName;
             CGPoint rotation = self.previewView.rotation;
             rotation.y = -0.05;
             [self.previewView setRotation:rotation animated:YES];
+            [self lk_codexVisualEditScheduleMentionBadgeLayout];
         }
         
     } else {
@@ -297,6 +305,7 @@ extern NSString *const LKAppShowConsoleNotificationName;
         }
         rotation.y = 0;
         [self.previewView setRotation:rotation animated:YES];
+        [self lk_codexVisualEditScheduleMentionBadgeLayout];
     }
     
 }
@@ -304,6 +313,7 @@ extern NSString *const LKAppShowConsoleNotificationName;
 - (void)_handleManagerPreviewScaleDidChange:(LookinMsgActionParams *)params {
     double scale = params.doubleValue;
     self.previewView.scale = scale;
+    [self lk_codexVisualEditLayoutMentionBadges];
 }
 
 - (void)_handleManagerPreviewDimensionDidChange:(LookinMsgActionParams *)params {
@@ -333,11 +343,13 @@ extern NSString *const LKAppShowConsoleNotificationName;
         
         [self.previewView setRotation:rotation animated:YES];
     }
+    [self lk_codexVisualEditScheduleMentionBadgeLayout];
 }
 
 - (void)_handleManagerZInterspaceDidChange:(LookinMsgActionParams *)params {
     double doubleValue = params.doubleValue;
     self.previewView.zInterspace = doubleValue;
+    [self lk_codexVisualEditLayoutMentionBadges];
 }
 
 - (void)_handlePanGesture:(LKPreviewPanGestureRecognizer *)recognizer {
@@ -375,6 +387,7 @@ extern NSString *const LKAppShowConsoleNotificationName;
                 newRotationY = 0;
             }
             [self.previewView setRotation:CGPointMake(newRotationX, newRotationY) animated:NO];
+            [self lk_codexVisualEditLayoutMentionBadges];
             
         } else if (recognizer.purpose == PreviewPanGesturePurposeTranslate) {
             TutorialMng.moveWithSpace = YES;
@@ -389,6 +402,7 @@ extern NSString *const LKAppShowConsoleNotificationName;
             CGFloat factor = (1 - currentScale) * 0.92 + 0.08;
             NSPoint newTranslation = NSMakePoint(initialTranslation.x + translation.x * 0.01 * factor, initialTranslation.y - translation.y * 0.01 * factor);
             self.previewView.translation = newTranslation;
+            [self lk_codexVisualEditLayoutMentionBadges];
         }
     }
 }
@@ -438,6 +452,7 @@ extern NSString *const LKAppShowConsoleNotificationName;
     
     NSPoint point = [recognizer locationInView:self.previewView];
     LookinDisplayItem *item = [self.previewView displayItemAtPoint:point];
+    self.rightClickingPointInPreview = point;
     
     if (!item.displayingInHierarchy) {
         return;
@@ -510,12 +525,13 @@ extern NSString *const LKAppShowConsoleNotificationName;
         CGFloat currentScale = self.previewView.scale;
         CGFloat factor = (1 - currentScale) * 0.7 + 0.3;
         
-        CGPoint translation = self.previewView.translation;
-        translation.x += event.deltaX * 0.04 * factor;
-        translation.y -= event.deltaY * 0.04 * factor;
-        self.previewView.translation = translation;
-        
-        if (self.staticViewController && !TutorialMng.hasAlreadyShowedTipsThisLaunch && !TutorialMng.moveWithSpace) {
+            CGPoint translation = self.previewView.translation;
+            translation.x += event.deltaX * 0.04 * factor;
+            translation.y -= event.deltaY * 0.04 * factor;
+            self.previewView.translation = translation;
+            [self lk_codexVisualEditLayoutMentionBadges];
+            
+            if (self.staticViewController && !TutorialMng.hasAlreadyShowedTipsThisLaunch && !TutorialMng.moveWithSpace) {
             TutorialMng.moveWithSpace = YES;
             [self.staticViewController showMoveWithSpaceTutorialTips];
         }
@@ -640,6 +656,8 @@ extern NSString *const LKAppShowConsoleNotificationName;
     }
     
     if (!displayItem.isUserCustom) {
+        [self lk_codexVisualEditAddPreviewMenuItemsForDisplayItem:displayItem toMenu:menu];
+        
         [menu addItem:({
             NSMenuItem *item = [NSMenuItem new];
             item.target = self;

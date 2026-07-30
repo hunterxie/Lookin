@@ -28,6 +28,10 @@ NSToolbarItemIdentifier const LKToolBarIdentifier_Rotation = @"16";
 NSToolbarItemIdentifier const LKToolBarIdentifier_Measure = @"17";
 NSToolbarItemIdentifier const LKToolBarIdentifier_Message = @"18";
 NSToolbarItemIdentifier const LKToolBarIdentifier_FastMode = @"19";
+NSToolbarItemIdentifier const LKToolBarIdentifier_Codex = @"20";
+
+NSNotificationName const LKShowCodexEditorNotificationName = @"LKShowCodexEditorNotificationName";
+NSNotificationName const LKAddCodexItemToSessionNotificationName = @"LKAddCodexItemToSessionNotificationName";
 
 
 static NSString * const Key_BindingPreferenceManager = @"PreferenceManager";
@@ -54,6 +58,24 @@ static NSString * const Key_BindingAppInfo = @"AppInfo";
 
 - (NSToolbarItem *)makeToolBarItemWithIdentifier:(NSToolbarItemIdentifier)identifier preferenceManager:(LKPreferenceManager *)manager {
     NSAssert(![identifier isEqualToString:LKToolBarIdentifier_AppInReadMode], @"请使用 makeAppInReadModeItemWithAppInfo: 方法");
+    
+    if ([identifier isEqualToString:LKToolBarIdentifier_Codex]) {
+        NSImage *image = NSImageMake(@"icon_console");
+        image.template = YES;
+        
+        NSButton *button = [NSButton new];
+        [button setImage:image];
+        button.bezelStyle = NSBezelStyleTexturedRounded;
+        [button setButtonType:NSButtonTypeMomentaryPushIn];
+        button.target = self;
+        button.action = @selector(_handleShowCodexEditorButton:);
+        
+        NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:LKToolBarIdentifier_Codex];
+        item.label = NSLocalizedString(@"Codex", nil);
+        item.view = button;
+        item.minSize = NSMakeSize(48, 34);
+        return item;
+    }
     
     if ([identifier isEqualToString:LKToolBarIdentifier_Measure]) {
         NSImage *image = NSImageMake(@"icon_measure");
@@ -272,6 +294,10 @@ static NSString * const Key_BindingAppInfo = @"AppInfo";
     
     NSAssert(NO, @"");
     return nil;
+}
+
+- (void)_handleShowCodexEditorButton:(NSButton *)button {
+    [[NSNotificationCenter defaultCenter] postNotificationName:LKShowCodexEditorNotificationName object:nil];
 }
 
 - (NSToolbarItem *)makeAppInReadModeItemWithAppInfo:(LookinAppInfo *)appInfo {
